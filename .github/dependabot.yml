@@ -31,6 +31,12 @@ updates:
       web-deps:
         patterns: ["*"]
         update-types: ["minor", "patch"]
+    ignore:
+      # TypeScript majors wait on typescript-eslint, which still requires
+      # typescript below 6.1 (checked 2026-12-10 against typescript-eslint
+      # 8.75.0). Remove this rule once typescript-eslint supports TypeScript 7.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: "deps(web)"
 
