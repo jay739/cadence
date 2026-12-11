@@ -19,8 +19,14 @@ Facts below were checked against the code and GitHub on 2026-12-10.
 
 ### B-1 · CI audit gates are red, so nothing can merge
 
-**Status:** open · **Size:** S · **Touches:** `backend/constraints.txt` (through
-`scripts/lock-backend.sh`), `web/package.json`, `web/package-lock.json`
+**Status:** done (#77) · **Size:** S · **Touches:** `backend/constraints.txt`
+(through `scripts/lock-backend.sh`), `web/package.json`, `web/package-lock.json`
+
+**Resolved:** #77, merged 2026-12-10, re-locked `certifi` 2026.11.20,
+`dnspython` 2.9.2, `filelock` 4.5.0 and `msgpack` 1.2.4, and ran
+`npm audit fix` on the web lockfile, which by then also cleared a critical
+`cross-spawn` advisory and a high one in `react-router`. CI on `main` passed on
+the merge commit `acd68f4`.
 
 Advisories published after the last green CI run on `main` (2026-10-20) now
 match pinned packages. The PR #67 run on 2026-10-31 had exactly `main`'s backend
@@ -49,8 +55,8 @@ raising the npm audit level). That would hide the next real advisory too.
 `POST /api/auth/register` is always open, and every account can run searches
 that reach the Prowlarr indexers, where private trackers ban accounts for API
 abuse. The live deployment is protected only by a stopgap rule in its reverse
-proxy, which is outside this repo and invisible from the code. Anyone else running Cadence in public has no
-protection at all.
+proxy, which is outside this repo and invisible from the code. Anyone else
+running Cadence in public has no protection at all.
 
 **Done when:** an `ALLOW_REGISTRATION` setting (default `true`, so existing
 installs keep working) makes the route return 403 with a message naming the
@@ -61,25 +67,26 @@ the switch is deployed.
 
 ### B-3 · Clear the open Dependabot alerts and PR queue
 
-**Status:** blocked (by B-1) · **Size:** M · **Touches:** `web/package.json`,
+**Status:** open · **Size:** M · **Touches:** `web/package.json`,
 `web/package-lock.json`, `backend/constraints.txt`
 
-15 Dependabot alerts are open, all in `web/package-lock.json`:
+3 Dependabot alerts are open, all for the test runner in
+`web/package-lock.json`: `@vitest/mocker` (2 medium, fixed in 5.0.3) and
+`@vitest/ui` (1 medium, fixed in 5.0.5, PR #65). `vitest` and `@vitest/ui`
+require each other at the exact same version, so both have to move to 5.1
+together, and `npm audit fix` did not move them. #77 cleared the other 12
+alerts, in `react-router`, `undici` and `vite`.
 
-- `react-router`: 1 medium, fixed in 7.18.4 (PR #74)
-- `undici`: 4 high and 1 medium, fixed in 7.30.1 (PR #67)
-- `vite`: 1 high, 4 medium and 1 low, fixed in 8.2.4 (PR #64 goes to 8.3.4)
-- `@vitest/mocker`: 2 medium, fixed in 5.0.3
-- `@vitest/ui`: 1 medium, fixed in 5.0.5 (PR #65)
+Nine Dependabot PRs are open (#11, #48, #58, #64, #65, #67, #68, #74, #75). They
+were opened before #77, so their CI runs still show the old audit failures and
+their branches need updating before they can pass.
 
-Only `react-router` ships in the production bundle. The rest are dev and test
-tooling. Nine Dependabot PRs are open (#11, #48, #58, #64, #65, #67, #68, #74,
-#75), and all of them fail on B-1.
-
-- Issue #22 says the `undici` fix needs jsdom 30. That no longer holds: the
-  installed jsdom 29.1.1 accepts `undici ^7.25.0`, so #67 clears those alerts
-  without the major bump. Close #22 when #67 lands, then judge #48 (jsdom 30) on
-  its own merits.
+- #64, #67 and #74 are already covered: `main` now has `vite` 8.4.2, `undici`
+  7.30.5 and `react-router` 7.18.7, at or past each PR's target. Close them with
+  a comment pointing at #77.
+- Issue #22 says the `undici` fix needs jsdom 30. That no longer holds: #77
+  moved `undici` to 7.30.5 under the installed jsdom 29.1.1, so close #22 and
+  judge #48 (jsdom 30) on its own merits.
 - No npm script uses `@vitest/ui`, so removing it is an alternative to bumping
   it.
 - #11 (TypeScript 7) was refused on 2026-09-11 because `typescript-eslint` then
@@ -144,13 +151,14 @@ extractor, so a pin only fixes the version CI tests and the image starts from.
 
 ### B-6 · Cut the next release, with the compose file and checksums attached
 
-**Status:** blocked (by B-1) · **Size:** S · **Touches:** `CHANGELOG.md`,
+**Status:** open · **Size:** S · **Touches:** `CHANGELOG.md`,
 `backend/pyproject.toml`, `web/package.json`, `.github/workflows/release.yml`
 
-Six commits have landed since v0.1.0, including SQLAlchemy 2.1 (#54) and the
-backend lock (#53), and the live deployment still runs the `0.1.0` images. The
-v0.1.0 GitHub release has no files attached: the images are on GHCR, but the
-release itself should carry `docker-compose.yml` and a `SHA256SUMS.txt`.
+Seven commits have landed since v0.1.0, including SQLAlchemy 2.1 (#54), the
+backend lock (#53) and the dependency security fixes (#77), and the live
+deployment still runs the `0.1.0` images. The v0.1.0 GitHub release has no
+files attached: the images are on GHCR, but the release itself should carry
+`docker-compose.yml` and a `SHA256SUMS.txt`.
 
 **Done when:** the version agrees in `backend/pyproject.toml`,
 `web/package.json`, the tag and `CHANGELOG.md`; `release.yml` attaches
