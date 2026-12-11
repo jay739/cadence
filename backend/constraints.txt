@@ -47,7 +47,7 @@ click==8.5.1
     # via uvicorn
 coverage==7.18.0
     # via pytest-cov
-cryptography==50.0.2
+cryptography==51.0.1
     # via cadence (pyproject.toml)
 cyclonedx-python-lib==11.14.0
     # via pip-audit
