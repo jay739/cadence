@@ -17,6 +17,14 @@ updates:
       python-deps:
         patterns: ["*"]
         update-types: ["minor", "patch"]
+    ignore:
+      # pytest-httpx 0.36.2 (latest, checked 2026-12-10) requires httpx 0.28.*,
+      # so an httpx 0.29 pin cannot be installed (see #78 and #81). Patch
+      # releases of 0.28 still come through. Remove this rule once
+      # pytest-httpx supports httpx 0.29.
+      - dependency-name: "httpx"
+        update-types:
+          ["version-update:semver-minor", "version-update:semver-major"]
     commit-message:
       prefix: "deps(backend)"
 
