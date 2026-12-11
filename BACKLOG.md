@@ -187,6 +187,80 @@ what shipped where.
 
 ---
 
+### B-17 · Apple returned nothing for a track it demonstrably carries
+
+**Status:** open · **Size:** M · **Touches:**
+`backend/app/search_sources/apple.py` (`_search`),
+`backend/app/services/search.py` (`_run_source_safely`),
+`backend/app/core/safe_http.py`
+
+Searching for `Veera Veera` from the 2026 Telugu film `O.M: Operation Mole`
+returned nothing from the Apple source on 2026-12-11, while the same track is
+plainly in Apple's catalogue. Not yet reproduced with logs attached, so the cause
+is unknown. Reproduce first, with `AURRAL`-style live log watching, before
+changing anything.
+
+Already ruled out on 2026-12-11, so do not spend time on these again:
+
+- **Not connectivity.** From inside the container, `itunes.apple.com` resolves
+  and `GET /search?term=test&entity=song&limit=1` returns `HTTP 200` with
+  `resultCount=1`.
+- **Not reverse-proxy buffering.** `routes_search.py` already sends
+  `X-Accel-Buffering: no` on the SSE response, which nginx honours.
+- **Not the missing `country` parameter.** `_search` sends only `term`,
+  `media`, `entity` and `limit`, so the API defaults to the US store. For this
+  query the US default and `country=IN` return identical results, five each,
+  including the exact track. Worth adding a country setting for other reasons,
+  but it is not this bug.
+- **Not a source exception.** `_run_source_safely` logs
+  `search_source_stream_exception` with the source name, and no such line
+  appeared.
+
+The likeliest remaining candidates are the `SafeHttpClient` policy, the stream
+rate limiter, or the query text not matching what was typed. Note the film ships
+under two titles, `O.M: Operation Mole` for Telugu and Hindi and
+`OM Chapter 1: Udhiram` for Tamil, with separate albums per language, so a query
+built from one title will not match releases filed under the other.
+
+**Done when:** the failure is reproduced with a log line identifying which source
+failed and why, the cause is fixed or documented as upstream behaviour, and a
+test covers it. If it proves unreproducible, close the item saying so rather
+than leaving it open.
+
+---
+
+### B-18 · Navidrome sign-in stopped working
+
+**Status:** open · **Size:** M · **Touches:**
+`backend/app/services/navidrome_auth.py` (`verify_credentials`),
+`backend/app/services/users.py` (`authenticate`)
+
+Navidrome sign-in worked previously and was reported failing on 2026-12-11.
+Three `login_failed` events were recorded; the local admin account then signed in
+successfully, so the server and the database were healthy throughout.
+
+Already ruled out, so do not re-check:
+
+- **Navidrome is reachable** from the Cadence container, `HTTP 200` on `/ping`.
+- **Its Subsonic auth is healthy.** A salted-token request with a deliberately
+  wrong password returns a clean error 40, so the `u`/`t`/`s` form is understood
+  and the credential is simply rejected. Navidrome tracks `latest` and had
+  reached 0.64.2, so a protocol change there was plausible and is not the cause.
+- **The account is present and active**, `auth_provider = NAVIDROME` with
+  `external_username = jay739`.
+
+Note `authenticate()` tries the local account first and only then Navidrome, and
+`login` deliberately returns one message for both paths to avoid revealing which
+accounts are Navidrome-backed. That is correct, but it means a locked-out
+operator has nothing to go on, which is what B-19 addresses.
+
+**Done when:** either the failure is reproduced and fixed with a regression test,
+or it is confirmed to have been a wrong password and the item is closed saying
+so. Whichever it is, the reason a Navidrome sign-in failed must be visible in the
+server log without lowering the log level.
+
+---
+
 ## P3: features users asked for
 
 ### B-8 · Auto-approve as a per-user permission ([#16](https://github.com/jay739/cadence/issues/16))
@@ -303,6 +377,36 @@ are cleared, and `UserOut` and the web client handle a missing email.
 **Risk:** this touches the login lookup, and a mistake can lock users out or
 merge accounts. Keep the rule that a Navidrome identity never adopts a local
 account that shares its email.
+
+---
+
+### B-19 · A quiet failure is indistinguishable from a request that never arrived
+
+**Status:** open · **Size:** S · **Touches:** `backend/app/main.py` (uvicorn
+logging configuration), `backend/app/services/search.py` (`stream_source_results`),
+`backend/app/api/routes_search.py`
+
+Diagnosing the search failure in B-17 was slow for one avoidable reason: the
+server logs nothing for a search that succeeds, and uvicorn access logging is
+off, so an empty log is equally consistent with "the request never arrived",
+"it arrived and every source returned nothing" and "the browser never opened the
+stream". Those need very different fixes, and nothing on the server
+distinguished them.
+
+The same gap applies to sign-in. Three `login_failed` lines carry no indication
+of which path was tried, so an operator locked out of their own instance cannot
+tell a wrong local password from a Navidrome lookup that failed.
+
+Keep the deliberate privacy properties: the HTTP response must stay one generic
+message for both auth paths, and nothing logged may reveal which accounts are
+Navidrome-backed to an unauthenticated caller. This is about what the operator
+can see in their own server log, not what a client is told.
+
+**Done when:** a completed search logs one line naming the query's source count
+and each source's result count and ok flag; a failed sign-in logs which provider
+path was attempted and why it was refused; uvicorn access logging is on by
+default or documented as a deliberate omission with the reason; and the README
+or runbook says where an operator looks first when a search returns nothing.
 
 ---
 
