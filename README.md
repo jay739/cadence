@@ -36,6 +36,10 @@ one song, and nothing else should get touched.
 - No album, no artist, no library scan, no monitoring of anything beyond the one recording you
   asked for.
 
+## Roadmap
+
+Planned work and known issues are tracked in [BACKLOG.md](BACKLOG.md), ordered by impact.
+
 ## Screenshots
 
 Run with `DEMO_MODE=true` (see Quickstart below) to explore the full UI, including every
