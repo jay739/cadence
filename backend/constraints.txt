@@ -59,9 +59,9 @@ dnspython==2.9.2
     # via email-validator
 email-validator==2.4.0
     # via cadence (pyproject.toml)
-fastapi==0.167.0
+fastapi==0.168.3
     # via cadence (pyproject.toml)
-filelock==4.5.0
+filelock==4.6.2
     # via cachecontrol
 greenlet==3.5.6
     # via sqlalchemy
@@ -73,7 +73,7 @@ httpcore==1.0.9
     # via httpx
 httptools==0.9.0
     # via uvicorn
-httpx==0.28.1
+httpx==0.29.0
     # via
     #   cadence (pyproject.toml)
     #   pytest-httpx
@@ -93,7 +93,7 @@ limits==5.8.0
     # via slowapi
 mako==1.4.3
     # via alembic
-markdown-it-py==4.3.0
+markdown-it-py==4.4.0
     # via rich
 markupsafe==3.0.4
     # via mako
@@ -103,13 +103,13 @@ msgpack==1.2.4
     # via cachecontrol
 mutagen==1.48.1
     # via cadence (pyproject.toml)
-mypy==2.4.1
+mypy==2.5.0
     # via cadence (pyproject.toml)
 mypy-extensions==1.2.0
     # via
     #   librt
     #   mypy
-opentelemetry-api==1.46.1
+opentelemetry-api==1.46.2
     # via fastapi
 packageurl-python==0.17.6
     # via cyclonedx-python-lib
@@ -129,7 +129,7 @@ pip-audit==2.10.1
     # via cadence (pyproject.toml)
 pip-requirements-parser==32.0.1
     # via pip-audit
-platformdirs==4.14.10
+platformdirs==4.16.0
     # via pip-audit
 pluggy==1.7.0
     # via
@@ -154,7 +154,7 @@ pygments==2.21.0
     #   rich
 pyjwt==2.15.1
     # via cadence (pyproject.toml)
-pyparsing==3.3.3
+pyparsing==3.3.4
     # via pip-requirements-parser
 pytest==9.2.0
     # via
@@ -172,9 +172,9 @@ python-dotenv==1.2.4
     # via
     #   pydantic-settings
     #   uvicorn
-python-multipart==0.0.34
+python-multipart==0.0.37
     # via cadence (pyproject.toml)
-pyyaml==6.0.4
+pyyaml==6.0.5
     # via uvicorn
 requests==2.34.2
     # via
@@ -182,7 +182,7 @@ requests==2.34.2
     #   pip-audit
 rich==15.0.0
     # via pip-audit
-ruff==0.17.7
+ruff==0.17.8
     # via cadence (pyproject.toml)
 slowapi==0.1.10
     # via cadence (pyproject.toml)
@@ -192,7 +192,7 @@ sqlalchemy==2.1.10
     # via
     #   alembic
     #   cadence (pyproject.toml)
-starlette==1.10.0
+starlette==1.11.0
     # via fastapi
 structlog==26.1.0
     # via cadence (pyproject.toml)
@@ -225,9 +225,9 @@ typing-inspection==0.4.5
     #   fastapi
     #   pydantic
     #   pydantic-settings
-urllib3==2.8.0
+urllib3==2.8.1
     # via requests
-uvicorn==0.56.0
+uvicorn==0.58.0
     # via cadence (pyproject.toml)
 uvloop==0.24.0
     # via uvicorn
